@@ -1,260 +1,193 @@
-# 🧠 NeuroScan AI — Fetal Brain Segmentation Platform
+# 🧠 NeuroScan AI — Automated Fetal Head Segmentation
 
-> AI-powered medical imaging platform for real-time fetal brain segmentation from ultrasound images, featuring U-Net++ deep learning and an interactive clinical dashboard.
+> **End-to-end AI platform for fetal head segmentation, HC measurement, and clinical decision support**
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Python](https://img.shields.io/badge/python-3.10+-green.svg)
-![PyTorch](https://img.shields.io/badge/pytorch-2.0+-red.svg)
-![React](https://img.shields.io/badge/react-18-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?logo=fastapi)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
+![License](https://img.shields.io/badge/License-MIT-green)
 
 ---
 
-## 🏗️ Architecture
+## 📌 Overview
 
-```mermaid
-graph TB
-    subgraph Frontend["Frontend (React + TailwindCSS)"]
-        A[Image Upload] --> B[Axios API Client]
-        B --> C[Results Dashboard]
-        C --> D[Comparison Slider]
-        C --> E[Explainable AI Panel]
-        C --> F[Heatmap View]
-    end
+**NeuroScan AI** is a full-stack clinical decision support system for fetal neurosonology. Upload a fetal head ultrasound image and instantly receive:
 
-    subgraph Backend["Backend (FastAPI)"]
-        G["/predict/ Endpoint"] --> H[Image Preprocessing]
-        H --> I[U-Net++ Inference]
-        I --> J[Mask Generation]
-        I --> K[Overlay Generation]
-        I --> L[Confidence Scores]
-    end
+- ✅ Pixel-accurate head segmentation (U-Net++)
+- 📏 Head Circumference (HC) via **Ramanujan's ellipse formula**
+- 📅 Gestational Age (GA) estimation + Normal/Abnormal classification
+- 🔍 **Grad-CAM** explainability heatmaps
+- 🤖 **Auto-generated clinical summary** (Qwen 2.5 via Ollama)
+- 💬 **Clinical Copilot** — conversational AI for doctor Q&A
+- 📈 Downloadable HC normogram chart with accuracy metrics
 
-    subgraph Model["Deep Learning"]
-        M[U-Net++ Architecture] --> N[Dense Skip Connections]
-        M --> O[Deep Supervision]
-        M --> P[4-Class Output]
-    end
+> ⚠️ **Disclaimer:** For research and educational purposes only. Not a substitute for professional medical diagnosis.
 
-    B --> G
-    J --> B
-    K --> B
-    L --> B
+---
+
+## 🏆 Model Performance (HC18 Dataset)
+
+| Metric | Head | Mean |
+|--------|------|------|
+| Dice Score | **0.9700** | 0.9700 |
+| IoU (Jaccard) | **0.9424** | 0.9424 |
+| Accuracy | **0.9820** | 0.9820 |
+| F1 Score | **0.9700** | 0.9700 |
+| Precision | **0.9703** | 0.9703 |
+| Recall | **0.9705** | 0.9705 |
+
+Training: **50 epochs** · **175.6 min** · Best Val Dice: **0.9700** · Train Loss: **0.0368**
+
+---
+
+## 🌟 Key Features
+
+| # | Feature | Details |
+|---|---------|---------|
+| 1 | **U-Net++ Segmentation** | 4-level nested encoder/decoder, ~265–590ms inference |
+| 2 | **HC Measurement** | Ramanujan ellipse formula: `HC = π×[3(a+b)−√((3a+b)(a+3b))]` |
+| 3 | **GA Estimation** | Hadlock 1984 regression, weeks 12–40 |
+| 4 | **Normal/Abnormal Classification** | Hadlock ±2 SD reference ranges |
+| 5 | **Grad-CAM (XAI)** | Hook-based attention maps on U-Net++ bottleneck |
+| 6 | **Clinical Copilot** | Qwen 2.5 LLM via Ollama — fully local, scan-aware |
+| 7 | **Auto Clinical Summary** | 7-section structured report, streaming tokens |
+| 8 | **HC Normogram Chart** | Downloadable PNG vs Hadlock bands, Z-score, MAE |
+| 9 | **Drag-to-Compare Slider** | Interactive original vs overlay/Grad-CAM |
+| 10 | **Premium Dark UI** | React + Glassmorphism + Aurora animated background |
+
+---
+
+## 🆕 Novelty vs Existing Work
+
+| Feature | Existing Tools | NeuroScan AI |
+|---------|---------------|--------------|
+| HC formula | Pixel counting / basic ellipse | **Ramanujan's approximation** (higher precision) |
+| Explainability | None — black box | **Grad-CAM on U-Net++ segmentation** |
+| Clinical AI | None | **Local Qwen 2.5** — scan-aware Q&A, zero cloud |
+| Auto report | None | **Streaming 7-section clinical summary** |
+| Normogram | None | **Downloadable chart with Z-score & MAE** |
+| Interface | MATLAB/Python scripts | **Full-stack web app** |
+| Privacy | Cloud APIs | **100% local inference** |
+
+---
+
+## 🗂️ Project Structure
+
+```
+fetal_new/
+├── backend/
+│   ├── app.py                  # FastAPI server (predict, chat, summary, chart)
+│   ├── inference.py            # U-Net++ inference + HC + Grad-CAM
+│   ├── model.py                # U-Net++ architecture
+│   ├── generate_hc_chart.py    # HC normogram chart generator
+│   └── training_logs/          # Metrics, charts, methodology diagram
+│
+└── frontend/
+    └── src/
+        ├── App.jsx             # Root layout
+        └── components/
+            ├── ResultsPanel.jsx     # Analysis dashboard
+            ├── ClinicalSummary.jsx  # Auto clinical report
+            ├── ClinicalCopilot.jsx  # LLM chat interface
+            ├── ExplainableAI.jsx    # Grad-CAM XAI panel
+            └── ImageUpload.jsx      # Upload zone
 ```
 
-## ✨ Features
-
-### Deep Learning
-- **U-Net++** (Nested U-Net) with dense skip connections and deep supervision
-- **Multi-class segmentation**: Brain, CSP (Cavum Septum Pellucidum), Lateral Ventricles
-- **Hybrid loss**: Dice Loss + Cross Entropy for optimal training
-- **MPS/CUDA/CPU** auto-detection for GPU acceleration
-
-### Backend
-- FastAPI with automatic API documentation
-- Base64 encoded results (mask, overlay, heatmap)
-- Per-class confidence scores
-- Request timing and structured logging
-- CORS enabled for frontend integration
-- Docker-ready deployment
-
-### Frontend
-- Premium dark-mode SaaS dashboard design
-- Drag-and-drop image upload with preview
-- Real-time loading animations
-- Before/after comparison slider
-- Overlay transparency control
-- Explainable AI insights panel
-- Confidence heatmap visualization
-- Download results functionality
-- Analysis history
-- Responsive mobile-first design
-
 ---
 
-## 🚀 Quick Start
+## 🚀 Getting Started
 
 ### Prerequisites
 - Python 3.10+
 - Node.js 18+
-- PyTorch 2.0+
+- [Ollama](https://ollama.ai) installed with Qwen 2.5: `ollama pull qwen2.5`
+- Trained model weights (`.pth`) placed in `backend/saved_models/`
 
-### 1. Install Backend Dependencies
-
+### Backend Setup
 ```bash
 cd backend
 pip install -r requirements.txt
-```
-
-### 2. Prepare Dataset
-
-```bash
-python backend/prepare_dataset.py
-```
-
-This will:
-- Extract ZIP archives
-- Match image-mask pairs (584 pairs)
-- Resize to 256×256, convert to grayscale
-- Create 80/20 train/val split
-
-### 3. Train Model
-
-```bash
-python backend/train.py --epochs 50 --batch-size 8 --lr 0.001
-```
-
-Training supports:
-- `--patience N` — Early stopping patience (default: 10)
-- `--batch-size N` — Batch size (default: 8)
-- `--lr FLOAT` — Learning rate (default: 0.001)
-
-Model saved to `backend/saved_models/model.pth`
-
-### 4. Evaluate Model
-
-```bash
-python backend/evaluate.py
-```
-
-### 5. Start Backend
-
-```bash
-cd backend
 uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
-API docs available at: http://localhost:8000/docs
-
-### 6. Start Frontend
-
+### Frontend Setup
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173 in your browser.
+Open **http://localhost:5173** in your browser.
 
 ---
 
-## 📊 Model Details
+## 🔌 API Endpoints
 
-### Architecture: U-Net++
-
-| Component | Details |
-|-----------|---------|
-| Encoder | 5-level pyramid [32, 64, 128, 256, 512] |
-| Decoder | Dense nested skip connections |
-| Supervision | Deep supervision (4 output levels) |
-| Input | 256×256 grayscale |
-| Output | 4-class probability maps |
-| Parameters | ~9.16M |
-
-### Classes
-
-| Class | Color | Description |
-|-------|-------|-------------|
-| Background | Black | Non-brain regions |
-| Brain | 🔴 Red | Fetal brain parenchyma |
-| CSP | 🟢 Green | Cavum Septum Pellucidum |
-| LV | 🔵 Blue | Lateral Ventricles |
-
-### Loss Function
-
-**Hybrid Loss** = 0.5 × Dice Loss + 0.5 × Cross Entropy Loss
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/predict/` | Upload US image → segmentation + HC + Grad-CAM |
+| `POST` | `/chat/` | Streaming clinical copilot (Qwen 2.5) |
+| `POST` | `/summary/` | Auto-generate structured clinical summary |
+| `GET` | `/chart/hc/` | Download HC normogram PNG |
+| `GET` | `/health` | Health check |
 
 ---
 
-## 📁 Project Structure
+## 🧪 Methodology
 
+9-step pipeline:
+1. **Ultrasound Data Acquisition** — fetal head US images
+2. **Preprocessing** — resize 256×256, normalize, denoise, contrast enhance
+3. **Data Augmentation** — rotation, flips, brightness, contrast, scaling
+4. **U-Net++ Segmentation** — encoder/decoder with dense skip connections
+5. **HC Extraction** — ellipse fitting + Ramanujan formula + pixel-to-mm scaling
+6. **Clinical Analysis** — GA estimation, ±2 SD classification, Z-score
+7. **Clinical Copilot** — Qwen 2.5 local LLM with scan-aware context
+8. **Diagnostic Report** — 7-section auto-summary for clinicians
+9. **Outputs** — charts, normogram, evaluation metrics
+
+---
+
+## 📊 Training Charts
+
+| Chart | Description |
+|-------|-------------|
+| `training_logs/loss_curve.png` | Train vs validation loss over 50 epochs |
+| `training_logs/dice_curve.png` | Dice score progression |
+| `training_logs/evaluation_results.png` | Per-class metric bars |
+| `training_logs/hc_model_accuracy_chart.png` | 6-metric evaluation grid |
+| `training_logs/methodology_diagram.png` | Full 9-step methodology diagram |
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Deep Learning | PyTorch 2.x |
+| Model | U-Net++ (custom) |
+| Accelerator | Apple MPS / CUDA |
+| Backend | FastAPI + Uvicorn |
+| LLM | Ollama + Qwen 2.5 |
+| Charts | Matplotlib |
+| Frontend | React 18 + Vite |
+| Dataset | HC18 Grand Challenge |
+
+---
+
+## 📝 Citation
+
+If you use this work, please cite:
 ```
-fetal-brain-segmentation/
-├── backend/
-│   ├── app.py                 # FastAPI application
-│   ├── model.py               # U-Net++ architecture
-│   ├── train.py               # Training pipeline
-│   ├── evaluate.py            # Evaluation metrics
-│   ├── inference.py           # Inference pipeline
-│   ├── losses.py              # Hybrid loss functions
-│   ├── dataset.py             # PyTorch Dataset + augmentation
-│   ├── prepare_dataset.py     # Dataset preparation pipeline
-│   ├── requirements.txt       # Python dependencies
-│   ├── Dockerfile             # Backend Docker config
-│   ├── saved_models/          # Trained model checkpoints
-│   └── training_logs/         # Training metrics & plots
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx            # Main application
-│   │   ├── components/
-│   │   │   ├── Header.jsx
-│   │   │   ├── ImageUpload.jsx
-│   │   │   ├── ResultsPanel.jsx
-│   │   │   ├── ComparisonSlider.jsx
-│   │   │   └── ExplainableAI.jsx
-│   │   └── services/
-│   │       └── api.js         # Axios API service
-│   ├── Dockerfile             # Frontend Docker config
-│   └── nginx.conf             # Nginx configuration
-├── dataset/
-│   ├── images/                # Preprocessed images
-│   ├── masks/                 # Segmentation masks
-│   └── split.npz              # Train/val split
-├── docker-compose.yml
-└── README.md
+NeuroScan AI — Automated Fetal Head Segmentation with HC Measurement and Clinical Decision Support
+GitHub: https://github.com/mhdnabeel123/Automated-fetus-head-segmentation
 ```
 
 ---
 
-## 🐳 Docker Deployment
+## 📄 License
 
-```bash
-# Build and start all services
-docker-compose up --build -d
+MIT License — see [LICENSE](LICENSE) for details.
 
-# Backend: http://localhost:8000
-# Frontend: http://localhost:3000
-```
-
----
-
-## 📄 API Documentation
-
-### POST `/predict/`
-Upload an ultrasound image for segmentation.
-
-**Request:** `multipart/form-data` with `file` field
-
-**Response:**
-```json
-{
-  "success": true,
-  "mask": "<base64 PNG>",
-  "overlay": "<base64 PNG>",
-  "heatmap": "<base64 PNG>",
-  "confidence": 0.87,
-  "class_scores": {
-    "Background": 0.95,
-    "Brain": 0.89,
-    "CSP": 0.76,
-    "LV": 0.82
-  },
-  "detected_structures": ["Brain", "CSP", "LV"],
-  "inference_time_ms": 45.2
-}
-```
-
-### GET `/health`
-Health check endpoint.
-
-### GET `/model-info`
-Returns model architecture and training metadata.
-
----
-
-## 📜 License
-
-MIT License — for research and educational purposes only.
-
-> ⚠️ **Disclaimer**: This is an AI research tool, not a medical device. It is not FDA-approved
-> and should not be used for clinical diagnosis. Always consult qualified medical professionals.
-# fetal_brain_segmentation_v1
+> ⚠️ All AI-generated outputs are for **research and educational purposes only** and must be validated by a qualified medical professional before clinical use.

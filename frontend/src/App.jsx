@@ -4,6 +4,8 @@ import Header from './components/Header';
 import ImageUpload from './components/ImageUpload';
 import ResultsPanel from './components/ResultsPanel';
 import ExplainableAI from './components/ExplainableAI';
+import ClinicalCopilot from './components/ClinicalCopilot';
+import ClinicalSummary from './components/ClinicalSummary';
 import Aurora from './components/Aurora';
 import SpotlightCard from './components/SpotlightCard';
 import ShinyText from './components/ShinyText';
@@ -139,10 +141,11 @@ export default function App() {
                 />
               </SpotlightCard>
 
-              {/* AI Assistant - Left Panel */}
+              {/* Explainable AI + Clinical Copilot */}
               {result && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '0.25rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   <ExplainableAI result={result} />
+                  <ClinicalCopilot result={result} />
                 </div>
               )}
 
@@ -174,7 +177,10 @@ export default function App() {
             {(result || isLoading) && (
               <div className="right-panel">
                 {isLoading ? <LoadingState /> : (
-                  <ResultsPanel result={result} originalPreview={originalPreview} />
+                  <>
+                    <ResultsPanel result={result} originalPreview={originalPreview} />
+                    <ClinicalSummary result={result} />
+                  </>
                 )}
               </div>
             )}

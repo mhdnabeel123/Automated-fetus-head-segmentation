@@ -1,14 +1,44 @@
+# Dependencies
 node_modules/
-__pycache__/
-*.pyc
-.DS_Store
-dist/
-build/
-.env
-training_output/
 venv/
 .venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment
+.env
+.env.*
+
+# Build output
+dist/
+build/
 .ipynb_checkpoints/
+
+# macOS
+.DS_Store
+*.DS_Store
+
+# Model weights (large binary files)
 backend/saved_models/
+*.pth
+*.pt
+*.pkl
+*.h5
+*.onnx
+
+# Datasets (large)
 Diverse Fetal Head Images/
 dataset/
+training_output/
+
+# Generated output PNGs at root of backend (per-scan outputs)
+backend/hc_normogram.png
+backend/*.tmp.png
+
+# Keep training_logs/ charts (small, useful for README)
+# but exclude the heavy sample_predictions file
+backend/training_logs/sample_predictions.png
